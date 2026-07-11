@@ -1,0 +1,6 @@
+{
+  "name": "LA PRO BUILDING SOLUTIONS",
+  "description": "Premium uPVC Doors & Windows. Manufacturer, Supplier, and Installer of high-quality uPVC windows, doors, sliding doors, casement windows, and custom solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Custom Corporate Brand Colors (Official La Pro Theme) */
+  --color-brand-blue-50: #f0f9ff;
+  --color-brand-blue-100: #e0f2fe;
+  --color-brand-blue-200: #bae6fd;
+  --color-brand-blue-300: #7dd3fc;
+  --color-brand-blue-400: #38bdf8;
+  --color-brand-blue-500: #29A6E1; /* La Pro Sky Blue */
+  --color-brand-blue-600: #1B4F93; /* La Pro Navy Blue */
+  --color-brand-blue-700: #153e74;
+  --color-brand-blue-800: #0f2d55;
+  --color-brand-blue-900: #091c36;
+
+  /* Override standard tailwind blue variables to automatically skin the app pages */
+  --color-blue-50: #f0f9ff;
+  --color-blue-100: #e0f2fe;
+  --color-blue-200: #bae6fd;
+  --color-blue-300: #7dd3fc;
+  --color-blue-400: #38bdf8;
+  --color-blue-500: #29A6E1; /* La Pro Sky Blue */
+  --color-blue-600: #1B4F93; /* La Pro Navy Blue */
+  --color-blue-700: #153e74;
+  --color-blue-800: #0f2d55;
+  --color-blue-900: #091c36;
+
+  --color-slate-900: #0f172a;
+  --color-slate-800: #1e293b;
+  --color-slate-700: #334155;
+}
+
+/* Custom Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(30, 41, 59, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-panel-dark {
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Smooth fade in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* ==========================================================
+   Sophisticated Dark Theme Overrides
+   ========================================================== */
+
+/* Darken standard light page and section containers */
+div.bg-white,
+section.bg-white,
+form.bg-white,
+header.bg-white,
+aside.bg-white {
+  background-color: #151F32 !important;
+}
+
+div.bg-slate-50,
+section.bg-slate-50 {
+  background-color: #0b0f19 !important;
+}
+
+/* Inputs, Selects, and Textareas */
+input, textarea, select {
+  color: #ffffff !important;
+  background-color: #111a2e !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Translucent Glowing Borders */
+.border-slate-100, .border-slate-100\/50 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.border-slate-200, .border-slate-200\/50, .border-slate-200\/60 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* High-Contrast Typographical Hierarchy */
+.text-slate-900 {
+  color: #ffffff !important;
+}
+
+.text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+.text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+.text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Accent highlight overlays */
+.bg-blue-50, .bg-blue-50\/50 {
+  background-color: rgba(37, 99, 235, 0.12) !important;
+}
+
+.border-blue-100 {
+  border-color: rgba(37, 99, 235, 0.25) !important;
+}
+
+/* Hover Overrides */
+.hover\:bg-slate-50:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.hover\:bg-slate-200:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Global document adjustment */
+body {
+  background-color: #0F172A;
+  color: #f1f5f9;
+}
