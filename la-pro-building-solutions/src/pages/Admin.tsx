@@ -137,7 +137,7 @@ export default function Admin({
 }: AdminProps) {
   // Authentication states
   const [isLoggedIn, setIsLoggedIn] = useState(!!DB.getLoggedUser());
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
 
@@ -187,7 +187,7 @@ export default function Admin({
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      DB.login(email, password);
+      DB.login(username, password);
       setIsLoggedIn(true);
       setLoginError('');
     } catch (err: any) {
@@ -198,7 +198,7 @@ export default function Admin({
   const handleLogout = () => {
     DB.logout();
     setIsLoggedIn(false);
-    setEmail('');
+    setUsername('');
     setPassword('');
   };
 
@@ -660,12 +660,12 @@ export default function Admin({
 
           <form onSubmit={handleLogin} className="flex flex-col gap-4 font-sans text-xs">
             <div className="flex flex-col gap-1">
-              <label className="text-slate-600 font-bold">Email Address</label>
+              <label className="text-slate-600 font-bold">Username</label>
               <input
-                type="email"
-                placeholder="admin@lapro.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                placeholder="Enter username..."
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 required
                 className="p-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-blue-500 text-slate-700"
               />
@@ -689,12 +689,6 @@ export default function Admin({
               Secure Access <CheckCircle2 className="w-4 h-4 text-blue-200" />
             </button>
           </form>
-
-          <div className="border-t border-slate-200/50 pt-4 text-center">
-            <span className="font-sans text-[10px] text-slate-400">
-              Demo bypass: <strong className="text-slate-600">admin@lapro.com</strong> / <strong className="text-slate-600">admin123</strong>
-            </span>
-          </div>
         </div>
       </div>
     );

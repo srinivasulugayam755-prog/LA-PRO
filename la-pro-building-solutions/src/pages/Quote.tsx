@@ -30,6 +30,20 @@ export default function Quote({
 }: QuoteProps) {
   // Form states
   const products = DB.getProducts();
+  
+  // Define most popular / frequently used products to avoid cluttering the Aperture select list
+  const mostUsedNames = [
+    'Premium Sliding Window',
+    'Luxury Casement Window',
+    'Sliding Patio Door',
+    'French Double Door',
+    'Tilt & Turn Intelligent Window',
+    'Louvered Bathroom Ventilator'
+  ];
+  
+  const filteredProducts = products.filter(p => mostUsedNames.includes(p.name));
+  const showInitialProduct = initialProduct && !mostUsedNames.includes(initialProduct);
+
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -463,11 +477,16 @@ export default function Quote({
                   required
                   className="p-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-blue-500 text-slate-700 font-medium"
                 >
-                  {products.map(p => (
+                  {filteredProducts.map(p => (
                     <option key={p.id} value={p.name}>
                       {p.name} ({p.category})
                     </option>
                   ))}
+                  {showInitialProduct && (
+                    <option value={initialProduct}>
+                      {initialProduct}
+                    </option>
+                  )}
                   <option value="Custom uPVC Solution">Custom uPVC Solution</option>
                 </select>
               </div>

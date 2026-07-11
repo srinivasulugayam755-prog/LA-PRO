@@ -315,6 +315,7 @@ export default function App() {
           <Pricing
             products={products}
             onNavigate={handleNavigate}
+            onAddQuoteRequest={handleAddQuoteRequest}
           />
         )}
         {currentPage === 'gallery' && (

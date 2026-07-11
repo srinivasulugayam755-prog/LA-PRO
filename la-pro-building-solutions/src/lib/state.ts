@@ -25,10 +25,10 @@ const KEYS = {
 // Seed administrative users if missing
 const DEFAULT_ADMIN = {
   id: 'user-admin',
-  email: 'admin@lapro.com',
+  username: 'lapro_3232',
   name: 'Srinivas Gayam',
   role: 'Administrator',
-  password: 'admin123' // Simple & clear secure credential for testing
+  password: 'lapro2121'
 };
 
 export function initializeDatabase() {
@@ -143,7 +143,24 @@ export function initializeDatabase() {
     ];
     localStorage.setItem(KEYS.QUOTE_REQUESTS, JSON.stringify(seedQuotes));
   }
-  if (!localStorage.getItem(KEYS.USERS)) {
+  try {
+    const storedUsers = localStorage.getItem(KEYS.USERS);
+    if (!storedUsers) {
+      localStorage.setItem(KEYS.USERS, JSON.stringify([DEFAULT_ADMIN]));
+    } else {
+      const usersList = JSON.parse(storedUsers);
+      const updatedList = usersList.map((u: any) => {
+        if (u.id === 'user-admin' || u.email === 'admin@lapro.com') {
+          return DEFAULT_ADMIN;
+        }
+        return u;
+      });
+      if (!updatedList.some((u: any) => u.id === 'user-admin')) {
+        updatedList.push(DEFAULT_ADMIN);
+      }
+      localStorage.setItem(KEYS.USERS, JSON.stringify(updatedList));
+    }
+  } catch (e) {
     localStorage.setItem(KEYS.USERS, JSON.stringify([DEFAULT_ADMIN]));
   }
   if (!localStorage.getItem(KEYS.WISHLIST)) {
@@ -277,16 +294,16 @@ export const DB = {
   },
 
   // Authentication API
-  getUsers: (): typeof DEFAULT_ADMIN[] => JSON.parse(localStorage.getItem(KEYS.USERS) || '[]'),
-  saveUsers: (users: typeof DEFAULT_ADMIN[]) => localStorage.setItem(KEYS.USERS, JSON.stringify(users)),
-  registerUser: (email: string, password: string, name: string) => {
+  getUsers: (): any[] => JSON.parse(localStorage.getItem(KEYS.USERS) || '[]'),
+  saveUsers: (users: any[]) => localStorage.setItem(KEYS.USERS, JSON.stringify(users)),
+  registerUser: (username: string, password: string, name: string) => {
     const users = DB.getUsers();
-    if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+    if (users.find(u => (u.username || u.email || '').toLowerCase() === username.toLowerCase())) {
       throw new Error('User already exists');
     }
     const newUser = {
       id: 'user-' + Date.now(),
-      email,
+      username,
       name,
       role: 'Manager',
       password
@@ -295,11 +312,11 @@ export const DB = {
     DB.saveUsers(users);
     return newUser;
   },
-  login: (email: string, password: string) => {
+  login: (username: string, password: string) => {
     const users = DB.getUsers();
-    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+    const user = users.find(u => (u.username || u.email || '').toLowerCase() === username.toLowerCase() && u.password === password);
     if (!user) {
-      throw new Error('Invalid email or password');
+      throw new Error('Invalid username or password');
     }
     localStorage.setItem(KEYS.LOGGED_USER, JSON.stringify(user));
     return user;
@@ -311,9 +328,9 @@ export const DB = {
   logout: () => {
     localStorage.removeItem(KEYS.LOGGED_USER);
   },
-  changePassword: (email: string, oldPass: string, newPass: string) => {
+  changePassword: (username: string, oldPass: string, newPass: string) => {
     const users = DB.getUsers();
-    const idx = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase() && u.password === oldPass);
+    const idx = users.findIndex(u => (u.username || u.email || '').toLowerCase() === username.toLowerCase() && u.password === oldPass);
     if (idx === -1) {
       throw new Error('Incorrect current password.');
     }
@@ -321,7 +338,7 @@ export const DB = {
     DB.saveUsers(users);
     // Update logged user if it is this one
     const currentLogged = DB.getLoggedUser();
-    if (currentLogged && currentLogged.email.toLowerCase() === email.toLowerCase()) {
+    if (currentLogged && (currentLogged.username || currentLogged.email || '').toLowerCase() === username.toLowerCase()) {
       currentLogged.password = newPass;
       localStorage.setItem(KEYS.LOGGED_USER, JSON.stringify(currentLogged));
     }

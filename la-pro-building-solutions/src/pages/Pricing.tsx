@@ -8,13 +8,14 @@ import { motion } from 'motion/react';
 import { 
   Calculator, Check, ArrowRight, Shield, Volume2, Info, 
   Send, RefreshCw, Sparkles, DollarSign, Layers, ChevronRight, HelpCircle,
-  Truck, Wrench
+  Truck, Wrench, CheckCircle2
 } from 'lucide-react';
 import { Product } from '../types';
 
 interface PricingProps {
   products: Product[];
   onNavigate: (page: string, extra?: any) => void;
+  onAddQuoteRequest?: (req: any) => void;
 }
 
 // Fixed SFT rate configuration for high-fidelity interactive estimation
@@ -46,7 +47,7 @@ const PRICING_RULES = {
   }
 };
 
-export default function Pricing({ products, onNavigate }: PricingProps) {
+export default function Pricing({ products, onNavigate, onAddQuoteRequest }: PricingProps) {
   // Show only most commonly used profiles for villas and apartments as requested
   const filteredProducts = products;
 
@@ -106,6 +107,15 @@ export default function Pricing({ products, onNavigate }: PricingProps) {
   const [subtotal, setSubtotal] = useState<number>(0);
   const [gstAmount, setGstAmount] = useState<number>(0);
   const [totalPrice, setTotalPrice] = useState<number>(0);
+
+  // Direct Quote Request Form States
+  const [isSubmittingDirectly, setIsSubmittingDirectly] = useState(false);
+  const [directName, setDirectName] = useState('');
+  const [directPhone, setDirectPhone] = useState('');
+  const [directEmail, setDirectEmail] = useState('');
+  const [directAddress, setDirectAddress] = useState('');
+  const [directSuccess, setDirectSuccess] = useState(false);
+  const [directError, setDirectError] = useState('');
 
   // Helper to get size presets based on product type
   const getPresetsForProduct = (productName: string, category: string) => {
@@ -271,6 +281,50 @@ export default function Pricing({ products, onNavigate }: PricingProps) {
       initialQuantity: quantity,
       estimateSummary: summary
     });
+  };
+
+  const handleDirectSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!directName || !directPhone || !directEmail || !directAddress) {
+      setDirectError('Please fill out all required fields marked with *.');
+      return;
+    }
+    setDirectError('');
+
+    let summary = `Instant Pricing Tool Direct Request: Frame style: ${(PRICING_RULES.colorUpgrades as any)[selectedColorHex]?.name || 'Standard'}`;
+    if (isVentilator) {
+      const parts = [];
+      if (ventMosquitoMesh) parts.push("Mosquito Mesh");
+      if (ventExhaustCutout) parts.push("Exhaust Fan Cutout");
+      if (ventFrostedPrivacy) parts.push("Frosted Glass");
+      if (parts.length > 0) {
+        summary += `, Ventilator accessories: ${parts.join(" & ")}`;
+      }
+    } else {
+      summary += `, Glass glazing: ${selectedGlass}`;
+    }
+    summary += `. Include Installation: ${includeInstallation ? 'Yes' : 'No'}. Calculated Estimated Cost: ₹${Math.round(totalPrice).toLocaleString('en-IN')}`;
+
+    const newRequest = {
+      id: 'quote-' + Date.now(),
+      name: directName,
+      phone: directPhone,
+      email: directEmail,
+      product: selectedProduct?.name || 'Premium Sliding Window',
+      width: String(Math.round(width * 304.8)), // in mm
+      height: String(Math.round(height * 304.8)), // in mm
+      quantity: quantity,
+      address: directAddress,
+      message: summary,
+      createdAt: new Date().toISOString(),
+      status: 'pending' as const
+    };
+
+    if (onAddQuoteRequest) {
+      onAddQuoteRequest(newRequest);
+    }
+    
+    setDirectSuccess(true);
   };
 
   return (
@@ -803,25 +857,135 @@ export default function Pricing({ products, onNavigate }: PricingProps) {
           </div>
 
           <div className="flex flex-col gap-4 mt-8 pt-6 border-t border-white/10 relative z-10">
-            <div className="flex justify-between items-baseline">
-              <span className="font-sans text-xs uppercase tracking-wider text-slate-400 font-bold">Estimated Total Price</span>
-              <div className="text-right">
-                <span className="font-mono text-3xl font-extrabold text-white text-gradient">
-                  ₹{Math.round(totalPrice).toLocaleString('en-IN')}
-                </span>
-                <span className="text-[10px] text-slate-500 font-sans block mt-0.5">Estimated Price (INR)</span>
+            {directSuccess ? (
+              <div className="flex flex-col items-center justify-center text-center p-6 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl animate-fade-in my-auto">
+                <CheckCircle2 className="w-12 h-12 text-emerald-400 mb-3 animate-bounce" />
+                <h4 className="font-display font-extrabold text-lg text-white mb-2">Request Sent to Admin!</h4>
+                <p className="font-sans text-xs text-slate-300 leading-relaxed mb-4">
+                  Your custom quote request for <strong>{selectedProduct?.name}</strong> has been successfully registered. Our engineering team will review your specifications (<strong>{width}x{height} ft</strong>) and contact/message you at <strong>{directPhone}</strong>.
+                </p>
+                <button
+                  onClick={() => {
+                    setDirectSuccess(false);
+                    setIsSubmittingDirectly(false);
+                    setDirectName('');
+                    setDirectPhone('');
+                    setDirectEmail('');
+                    setDirectAddress('');
+                  }}
+                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-sans text-xs font-bold uppercase rounded-xl transition-all cursor-pointer"
+                >
+                  Calculate Another Profile
+                </button>
               </div>
-            </div>
+            ) : isSubmittingDirectly ? (
+              <div className="flex flex-col gap-3.5 bg-slate-900/60 p-5 rounded-2xl border border-white/10 mt-1 animate-fade-in text-left">
+                <div className="flex justify-between items-center border-b border-white/5 pb-2">
+                  <h4 className="font-display font-extrabold text-xs uppercase tracking-wider text-blue-400">
+                    Direct Quote Request
+                  </h4>
+                  <button 
+                    onClick={() => setIsSubmittingDirectly(false)}
+                    className="text-[10px] text-slate-400 hover:text-white transition-colors uppercase font-bold"
+                  >
+                    Cancel
+                  </button>
+                </div>
 
-            <button
-              onClick={handleApplyForQuote}
-              className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-sans text-xs font-extrabold uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-600/10 cursor-pointer group"
-            >
-              Apply This Cost as Quote <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <p className="text-[10px] text-slate-500 text-center font-sans leading-relaxed">
-              *Estimates are calculated based on standard building configurations and are subject to minor modifications post physical laser measurements by our engineering teams.
-            </p>
+                {directError && (
+                  <div className="text-rose-400 font-sans text-[11px] bg-rose-500/10 p-2.5 rounded-lg border border-rose-500/20">
+                    {directError}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold text-slate-300 uppercase">Your Name *</label>
+                  <input 
+                    type="text" 
+                    value={directName}
+                    onChange={(e) => setDirectName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="px-3 py-2 text-xs rounded-lg bg-slate-950 border border-white/10 text-white outline-none focus:border-blue-500"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-300 uppercase">Phone Number *</label>
+                    <input 
+                      type="tel" 
+                      value={directPhone}
+                      onChange={(e) => setDirectPhone(e.target.value)}
+                      placeholder="Phone/Mobile"
+                      className="px-3 py-2 text-xs rounded-lg bg-slate-950 border border-white/10 text-white outline-none focus:border-blue-500"
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-300 uppercase">Email Address *</label>
+                    <input 
+                      type="email" 
+                      value={directEmail}
+                      onChange={(e) => setDirectEmail(e.target.value)}
+                      placeholder="Email address"
+                      className="px-3 py-2 text-xs rounded-lg bg-slate-950 border border-white/10 text-white outline-none focus:border-blue-500"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-[10px] font-bold text-slate-300 uppercase">Site / Delivery Address *</label>
+                  <textarea 
+                    value={directAddress}
+                    onChange={(e) => setDirectAddress(e.target.value)}
+                    placeholder="Enter project/site address"
+                    rows={2}
+                    className="px-3 py-2 text-xs rounded-lg bg-slate-950 border border-white/10 text-white outline-none focus:border-blue-500 resize-none"
+                    required
+                  />
+                </div>
+
+                <button
+                  onClick={handleDirectSubmit}
+                  className="w-full mt-2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-sans text-xs font-extrabold uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/10 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" /> Submit Direct Request
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex justify-between items-baseline">
+                  <span className="font-sans text-xs uppercase tracking-wider text-slate-400 font-bold">Estimated Total Price</span>
+                  <div className="text-right">
+                    <span className="font-mono text-3xl font-extrabold text-white text-gradient">
+                      ₹{Math.round(totalPrice).toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-sans block mt-0.5">Estimated Price (INR)</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    onClick={() => setIsSubmittingDirectly(true)}
+                    className="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-sans text-xs font-extrabold uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/10 cursor-pointer group"
+                  >
+                    Get Free Quote <Check className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  </button>
+                  <button
+                    onClick={handleApplyForQuote}
+                    className="flex-1 py-3.5 bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-500/30 font-sans text-xs font-extrabold uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer group"
+                  >
+                    Customized Invoice <Send className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                </div>
+
+                <p className="text-[10px] text-slate-500 text-center font-sans leading-relaxed">
+                  *Estimates are calculated based on standard building configurations and are subject to minor modifications post physical laser measurements by our engineering teams.
+                </p>
+              </>
+            )}
           </div>
         </div>
       </div>
